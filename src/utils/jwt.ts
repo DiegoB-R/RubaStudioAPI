@@ -1,18 +1,18 @@
-import jwt from 'jsonwebtoken';
-import dotenv from 'dotenv';
+import dotenv from "dotenv";
+import jwt, { SignOptions } from "jsonwebtoken";
 
 dotenv.config();
 
 // Reconstruir las llaves PEM desde Base64
 const privateKey = Buffer.from(
-  process.env.JWT_PRIVATE_KEY_BASE64 || '',
-  'base64'
-).toString('utf-8');
+  process.env.JWT_PRIVATE_KEY_BASE64 || "",
+  "base64",
+).toString("utf-8");
 
 const publicKey = Buffer.from(
-  process.env.JWT_PUBLIC_KEY_BASE64 || '',
-  'base64'
-).toString('utf-8');
+  process.env.JWT_PUBLIC_KEY_BASE64 || "",
+  "base64",
+).toString("utf-8");
 
 export interface TokenPayload {
   uid: string;
@@ -24,20 +24,26 @@ export interface TokenPayload {
  * Firma un Access Token con la clave PRIVADA usando el algoritmo RS256
  */
 export function signAccessToken(payload: TokenPayload): string {
-  return jwt.sign(payload, privateKey, {
-    algorithm: 'RS256',
-    expiresIn: process.env.JWT_ACCESS_EXPIRES_IN || '15m',
-  });
+  const options: SignOptions = {
+    algorithm: "RS256",
+    expiresIn: (process.env.JWT_ACCESS_EXPIRES_IN ||
+      "15m") as SignOptions["expiresIn"],
+  };
+
+  return jwt.sign(payload, privateKey, options);
 }
 
 /**
  * Firma un Refresh Token con la clave PRIVADA
  */
 export function signRefreshToken(payload: { uid: string }): string {
-  return jwt.sign(payload, privateKey, {
-    algorithm: 'RS256',
-    expiresIn: process.env.JWT_REFRESH_EXPIRES_IN || '7d',
-  });
+  const options: SignOptions = {
+    algorithm: "RS256",
+    expiresIn: (process.env.JWT_REFRESH_EXPIRES_IN ||
+      "7d") as SignOptions["expiresIn"],
+  };
+
+  return jwt.sign(payload, privateKey, options);
 }
 
 /**
@@ -45,7 +51,7 @@ export function signRefreshToken(payload: { uid: string }): string {
  */
 export function verifyAccessToken(token: string): TokenPayload {
   return jwt.verify(token, publicKey, {
-    algorithms: ['RS256'],
+    algorithms: ["RS256"],
   }) as TokenPayload;
 }
 
@@ -54,6 +60,6 @@ export function verifyAccessToken(token: string): TokenPayload {
  */
 export function verifyRefreshToken(token: string): { uid: string } {
   return jwt.verify(token, publicKey, {
-    algorithms: ['RS256'],
+    algorithms: ["RS256"],
   }) as { uid: string };
 }
