@@ -50,6 +50,19 @@ export function signRefreshToken(payload: { uid: string }): string {
  * Verifica un Access Token usando la clave PÚBLICA
  */
 export function verifyAccessToken(token: string): TokenPayload {
+  const publicKeyEnv = process.env.JWT_PUBLIC_KEY_BASE64;
+
+  if (!publicKeyEnv) {
+    console.error(
+      "❌ ERROR CRÍTICO: JWT_PUBLIC_KEY_BASE64 no está definida en Vercel.",
+    );
+    throw new Error(
+      "Error interno del servidor: Llave pública no configurada.",
+    );
+  }
+
+  const publicKey = Buffer.from(publicKeyEnv, "base64").toString("utf-8");
+
   return jwt.verify(token, publicKey, {
     algorithms: ["RS256"],
   }) as TokenPayload;
@@ -59,6 +72,19 @@ export function verifyAccessToken(token: string): TokenPayload {
  * Verifica un Refresh Token usando la clave PÚBLICA
  */
 export function verifyRefreshToken(token: string): { uid: string } {
+  const publicKeyEnv = process.env.JWT_PUBLIC_KEY_BASE64;
+
+  if (!publicKeyEnv) {
+    console.error(
+      "❌ ERROR CRÍTICO: JWT_PUBLIC_KEY_BASE64 no está definida en Vercel.",
+    );
+    throw new Error(
+      "Error interno del servidor: Llave pública no configurada.",
+    );
+  }
+
+  const publicKey = Buffer.from(publicKeyEnv, "base64").toString("utf-8");
+
   return jwt.verify(token, publicKey, {
     algorithms: ["RS256"],
   }) as { uid: string };
